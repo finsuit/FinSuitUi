@@ -1,0 +1,179 @@
+<!-- trial-balance.component.html -->
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Trial Balance</h2>
+      <p>Summarised debit and credit balances for all accounts</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="print()">
+        <mat-icon>print</mat-icon> Print
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Card -->
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <form [formGroup]="filterForm" class="filter-bar">
+
+        <mat-form-field appearance="outline">
+          <mat-label>From Date</mat-label>
+          <input matInput [matDatepicker]="dpFrom" formControlName="from"/>
+          <mat-datepicker-toggle matSuffix [for]="dpFrom">
+          </mat-datepicker-toggle>
+          <mat-datepicker #dpFrom></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>To Date</mat-label>
+          <input matInput [matDatepicker]="dpTo" formControlName="to"/>
+          <mat-datepicker-toggle matSuffix [for]="dpTo">
+          </mat-datepicker-toggle>
+          <mat-datepicker #dpTo></mat-datepicker>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary"
+                (click)="load()" [disabled]="filterForm.invalid">
+          <mat-icon>assessment</mat-icon> Generate
+        </button>
+
+        <span class="spacer"></span>
+
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search</mat-label>
+          <input matInput (keyup)="applyFilter($event)"
+                 placeholder="Filter accounts..."/>
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Summary Cards -->
+  <div class="summary-row" *ngIf="dataSource.data.length > 0">
+    <div class="summary-card debit">
+      <mat-icon>arrow_downward</mat-icon>
+      <div>
+        <span>Total Debit</span>
+        <strong>AED {{ grandTotalDebit | number:'1.2-2' }}</strong>
+      </div>
+    </div>
+    <div class="summary-card credit">
+      <mat-icon>arrow_upward</mat-icon>
+      <div>
+        <span>Total Credit</span>
+        <strong>AED {{ grandTotalCredit | number:'1.2-2' }}</strong>
+      </div>
+    </div>
+    <div class="summary-card balance"
+         [class.balanced]="grandBalance === 0">
+      <mat-icon>{{ grandBalance === 0 ? 'check_circle' : 'warning' }}</mat-icon>
+      <div>
+        <span>Balance</span>
+        <strong>AED {{ grandBalance | number:'1.2-2' }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+
+      <mat-progress-bar mode="indeterminate" *ngIf="loading">
+      </mat-progress-bar>
+
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort>
+
+          <ng-container matColumnDef="nature">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nature</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="badge badge-nature">{{ r.nature }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="group">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Group</th>
+            <td mat-cell *matCellDef="let r">{{ r.group }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="subgroup">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              Subgroup
+            </th>
+            <td mat-cell *matCellDef="let r">{{ r.subgroup }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="accountHead">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              Account Head
+            </th>
+            <td mat-cell *matCellDef="let r">
+              <strong>{{ r.accountHead }}</strong>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalDebit">
+            <th mat-header-cell *matHeaderCellDef class="text-right">
+              Debit
+            </th>
+            <td mat-cell *matCellDef="let r" class="text-right debit-val">
+              {{ r.totalDebit | number:'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalCredit">
+            <th mat-header-cell *matHeaderCellDef class="text-right">
+              Credit
+            </th>
+            <td mat-cell *matCellDef="let r" class="text-right credit-val">
+              {{ r.totalCredit | number:'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="balance">
+            <th mat-header-cell *matHeaderCellDef class="text-right">
+              Balance
+            </th>
+            <td mat-cell *matCellDef="let r" class="text-right"
+                [class.debit-val]="r.balance > 0"
+                [class.credit-val]="r.balance < 0">
+              {{ r.balance | number:'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row
+              *matHeaderRowDef="displayedColumns; sticky: true">
+          </tr>
+          <tr mat-row
+              *matRowDef="let r; columns: displayedColumns;"
+              class="table-row">
+          </tr>
+
+          <!-- Grand Total Row -->
+          <ng-container matColumnDef="grandTotal">
+            <td mat-footer-cell *matFooterCellDef
+                [attr.colspan]="displayedColumns.length">
+            </td>
+          </ng-container>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data"
+                [attr.colspan]="displayedColumns.length">
+              <mat-icon>assessment</mat-icon>
+              <p>Select a date range and click Generate</p>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[25,50,100]" showFirstLastButtons>
+      </mat-paginator>
+
+    </mat-card-content>
+  </mat-card>
+</div>

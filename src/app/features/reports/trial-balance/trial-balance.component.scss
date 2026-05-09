@@ -1,0 +1,96 @@
+// trial-balance.component.scss
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  h2 { margin: 0; font-size: 22px; font-weight: 500; color: #1a237e; }
+  p  { margin: 4px 0 0; color: #757575; font-size: 13px; }
+  .header-actions { display: flex; gap: 8px; }
+}
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  .spacer       { flex: 1; }
+  .search-field { width: 250px; }
+}
+.summary-row {
+  display: flex;
+  gap: 16px;
+
+  .summary-card {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 10px;
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+    }
+    div {
+      display: flex;
+      flex-direction: column;
+      span   { font-size: 12px; }
+      strong { font-size: 18px; margin-top: 2px; }
+    }
+
+    &.debit {
+      background: #fce4ec;
+      mat-icon { color: #c62828; }
+      span     { color: #b71c1c; }
+      strong   { color: #c62828; }
+    }
+    &.credit {
+      background: #e8f5e9;
+      mat-icon { color: #2e7d32; }
+      span     { color: #1b5e20; }
+      strong   { color: #2e7d32; }
+    }
+    &.balance {
+      background: #fff3e0;
+      mat-icon { color: #e65100; }
+      span     { color: #bf360c; }
+      strong   { color: #e65100; }
+
+      &.balanced {
+        background: #e8f5e9;
+        mat-icon { color: #2e7d32; }
+        span     { color: #1b5e20; }
+        strong   { color: #2e7d32; }
+      }
+    }
+  }
+}
+.table-container {
+  overflow-x: auto;
+  max-height: 520px;
+  overflow-y: auto;
+}
+table        { width: 100%; }
+.table-row:hover { background: #f3f4ff; }
+.text-right  { text-align: right !important; }
+.debit-val   { color: #c62828; font-weight: 500; }
+.credit-val  { color: #2e7d32; font-weight: 500; }
+.badge-nature {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  background: #e8eaf6;
+  color: #1a237e;
+}
+.no-data {
+  text-align: center; padding: 40px !important; color: #9e9e9e;
+  mat-icon { font-size: 48px; width: 48px; height: 48px; }
+  p { margin: 8px 0 0; }
+}

@@ -1,1 +1,10 @@
-/* You can add global styles to this file, and also import other style files */
+// src/styles.scss  — add these at the bottom
+.snack-success {
+  background: #2e7d32 !important;
+  color: white !important;
+}
+
+.snack-error {
+  background: #c62828 !important;
+  color: white !important;
+}

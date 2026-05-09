@@ -1,0 +1,160 @@
+<!-- ledger.component.html -->
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Ledger</h2>
+      <p>Account-wise transaction history with running balance</p>
+    </div>
+    <button mat-stroked-button (click)="print()">
+      <mat-icon>print</mat-icon> Print
+    </button>
+  </div>
+
+  <!-- Filter -->
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <form [formGroup]="filterForm" class="filter-bar">
+
+        <mat-form-field appearance="outline" class="account-field">
+          <mat-label>Account Head</mat-label>
+          <mat-select formControlName="accountHead">
+            <mat-option *ngFor="let a of accounts" [value]="a.accountHead">
+              {{ a.accountHead }}
+            </mat-option>
+          </mat-select>
+          <mat-error>Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>From Date</mat-label>
+          <input matInput [matDatepicker]="dpFrom" formControlName="from"/>
+          <mat-datepicker-toggle matSuffix [for]="dpFrom">
+          </mat-datepicker-toggle>
+          <mat-datepicker #dpFrom></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>To Date</mat-label>
+          <input matInput [matDatepicker]="dpTo" formControlName="to"/>
+          <mat-datepicker-toggle matSuffix [for]="dpTo">
+          </mat-datepicker-toggle>
+          <mat-datepicker #dpTo></mat-datepicker>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary"
+                (click)="load()" [disabled]="filterForm.invalid">
+          <mat-icon>menu_book</mat-icon> Show Ledger
+        </button>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Summary -->
+  <div class="summary-row" *ngIf="dataSource.data.length > 0">
+    <div class="summary-card">
+      <span>Account</span>
+      <strong>{{ filterForm.get('accountHead')?.value }}</strong>
+    </div>
+    <div class="summary-card debit">
+      <span>Total Debit</span>
+      <strong>AED {{ totalDebit | number:'1.2-2' }}</strong>
+    </div>
+    <div class="summary-card credit">
+      <span>Total Credit</span>
+      <strong>AED {{ totalCredit | number:'1.2-2' }}</strong>
+    </div>
+    <div class="summary-card closing"
+         [class.positive]="closingBalance >= 0"
+         [class.negative]="closingBalance < 0">
+      <span>Closing Balance</span>
+      <strong>AED {{ closingBalance | number:'1.2-2' }}</strong>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+
+      <mat-progress-bar mode="indeterminate" *ngIf="loading">
+      </mat-progress-bar>
+
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort>
+
+          <ng-container matColumnDef="dnum">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              Doc No
+            </th>
+            <td mat-cell *matCellDef="let r">{{ r.dnum }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+            <td mat-cell *matCellDef="let r">
+              {{ r.date | date:'dd/MM/yyyy' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="debit">
+            <th mat-header-cell *matHeaderCellDef class="text-right">
+              Debit
+            </th>
+            <td mat-cell *matCellDef="let r" class="text-right debit-val">
+              {{ r.debit ? (r.debit | number:'1.2-2') : '-' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="credit">
+            <th mat-header-cell *matHeaderCellDef class="text-right">
+              Credit
+            </th>
+            <td mat-cell *matCellDef="let r" class="text-right credit-val">
+              {{ r.credit ? (r.credit | number:'1.2-2') : '-' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="runningBalance">
+            <th mat-header-cell *matHeaderCellDef class="text-right">
+              Balance
+            </th>
+            <td mat-cell *matCellDef="let r" class="text-right"
+                [class.debit-val]="r.runningBalance > 0"
+                [class.credit-val]="r.runningBalance < 0">
+              {{ r.runningBalance | number:'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="remarks">
+            <th mat-header-cell *matHeaderCellDef>Remarks</th>
+            <td mat-cell *matCellDef="let r" class="remarks-cell">
+              {{ r.remarks }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row
+              *matHeaderRowDef="displayedColumns; sticky: true">
+          </tr>
+          <tr mat-row
+              *matRowDef="let r; columns: displayedColumns;"
+              class="table-row">
+          </tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data"
+                [attr.colspan]="displayedColumns.length">
+              <mat-icon>menu_book</mat-icon>
+              <p>Select an account and date range to view ledger</p>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[25,50,100]" showFirstLastButtons>
+      </mat-paginator>
+
+    </mat-card-content>
+  </mat-card>
+</div>

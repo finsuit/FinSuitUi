@@ -1,0 +1,113 @@
+<!-- src/app/shared/components/layout/layout.component.html -->
+<mat-sidenav-container class="sidenav-container">
+
+  <mat-sidenav #sidenav
+               [opened]="sidenavOpen"
+               mode="side"
+               class="sidenav">
+
+    <!-- Logo -->
+    <div class="sidenav-header">
+      <mat-icon class="sidenav-logo">account_balance</mat-icon>
+      <div>
+        <h2>FinSuite</h2>
+        <span>Finance Management</span>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- User Info -->
+    <div class="user-info">
+      <mat-icon class="user-avatar">account_circle</mat-icon>
+      <div>
+        <p class="user-name">{{ auth.employee }}</p>
+        <p class="user-branch">{{ auth.branch }}</p>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Navigation -->
+    <div class="nav-list">
+      <ng-container *ngFor="let item of navItems">
+
+        <!-- Parent Item -->
+        <div class="nav-parent"
+             (click)="toggleExpand(item.label)">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span class="nav-label">{{ item.label }}</span>
+          <mat-icon class="expand-icon">
+            {{ expandedItem === item.label
+               ? 'expand_less'
+               : 'expand_more' }}
+          </mat-icon>
+        </div>
+
+        <!-- Child Items -->
+        <div class="nav-children"
+             [class.expanded]="expandedItem === item.label">
+          <div *ngFor="let child of item.children"
+               class="nav-child"
+               [routerLink]="child.route"
+               routerLinkActive="active-link"
+               [routerLinkActiveOptions]="{ exact: true }">
+            <mat-icon>{{ child.icon }}</mat-icon>
+            <span class="nav-label">{{ child.label }}</span>
+          </div>
+        </div>
+
+      </ng-container>
+    </div>
+
+  </mat-sidenav>
+
+  <!-- Main Content -->
+  <mat-sidenav-content class="main-content">
+
+    <!-- Toolbar -->
+    <mat-toolbar color="primary" class="toolbar">
+      <button mat-icon-button
+              (click)="sidenavOpen = !sidenavOpen">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="toolbar-title">FinSuite</span>
+      <span class="spacer"></span>
+
+      <button mat-button [matMenuTriggerFor]="userMenu">
+        <mat-icon>account_circle</mat-icon>
+        <span>&nbsp;{{ auth.employee }}</span>
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
+
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item disabled>
+          <mat-icon>badge</mat-icon>
+          <span>{{ auth.group }}</span>
+        </button>
+        <button mat-menu-item disabled>
+          <mat-icon>business</mat-icon>
+          <span>{{ auth.branch }}</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon color="warn">logout</mat-icon>
+          <span>Logout</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <!-- Global Loading Bar -->
+    <mat-progress-bar
+      mode="indeterminate"
+      *ngIf="loader.isLoading()">
+    </mat-progress-bar>
+
+    <!-- Page Content -->
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>
